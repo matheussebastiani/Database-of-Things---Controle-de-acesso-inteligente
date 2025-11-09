@@ -2,7 +2,7 @@ from fastapi import FastAPI, HTTPException
 from data_model import TagRFID, TagRFIDAlt, Acesso, AcessoAlt
 from database import colecao_usuarios
 from datetime import datetime, timezone
-
+import requests
 
 app = FastAPI(
     title = "API REST de controle de acesso"
@@ -80,5 +80,12 @@ async def delete_tag(tag_rfid: str):
     else:
         raise HTTPException(status_code=404, detail="A TAG NAO FOI ENCONTRADA")
     
+@app.delete("/api/tags")
+async def delete_all():
+    ret = colecao_usuarios.delete_many({})
 
+    if ret.deleted_count == 0:
+        raise HTTPException(status_code=404, detail= "NAO HA TAGS PARA SEREM DELETADAS")
+    else:
+        return {"mensagem" : "TAGS DELETADAS COM SUCESSO", "qtd_removida": ret.deleted_count}
 

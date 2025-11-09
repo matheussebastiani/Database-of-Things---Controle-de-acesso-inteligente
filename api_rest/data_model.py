@@ -19,7 +19,6 @@ class TagRFIDAlt(BaseModel):    # Modelo de dados que será utilizado no PUT
 
 class Acesso(BaseModel): # Modelo de dados para guardar o histórico de passadas da TAG
 
-    id: int = Field(description= "Identificação do acesso")
     nome: Optional[str] # Pode ser str ou None
     autorizado: bool = Field(description= "Informa se a TAG é autorizada ou não")
     tag: str = Field(description= "TAG RFID utilizada")
