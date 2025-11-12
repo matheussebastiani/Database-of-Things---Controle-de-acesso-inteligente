@@ -21,3 +21,20 @@ Além disso, o projeto permite a integração prática entre hardware e software
 - Processamento embarcado para autenticação e tomada de decisão em tempo real.
 
 O sistema proposto representa uma solução simples, modular e escalável que será de fácil uso e entendimento ao usuário. Também será possível ter o controle se o usuário está ou não autorizado no banco de dados com o acendimento de LEDs associados.
+
+---
+
+## Pinagens necessárias para a montagem do sistema
+
+### ESP32 + Sensor RFID RC522
+
+| ESP32 | RC522 |
+|:------:|:-----:|
+| D5     | SDA   |
+| D18    | SCK   |
+| D23    | MOSI  |
+| GND    | GND   |
+| D21    | RST   |
+| 3V3    | 3V3   |
+| D19    | MISO  |
+

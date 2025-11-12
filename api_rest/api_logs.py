@@ -31,8 +31,7 @@ async def criar_log(log: Acesso):
     except Exception as e:
         raise HTTPException(status_code=500, detail="Erro ao tentar salvar o log")
     
-
-
+# Remove todos os logs de acesso    
 @app.delete("/api/logs")
 async def del_log():
     ret = colecao_historico_acessos.delete_many({})
