@@ -20,13 +20,13 @@ async def get_acesso(tag_RFID: str):
 
     resposta = {} # Dicionário que será retornado como resposta para a ESP
     
-    if usuario["tag"]:
+    if usuario["tag"] is not None:
         resposta["tag"] = usuario["tag"]
     
     if usuario["acesso"] is not None:
         resposta["acesso"] = usuario["acesso"]
 
-    if usuario["nome"]:
+    if usuario["nome"] is not None:
         resposta["nome"] = usuario["nome"]
 
     # TO DO: request para o serviço de logs para registrar o evento de acesso        
