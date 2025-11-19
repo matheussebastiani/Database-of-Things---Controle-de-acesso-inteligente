@@ -35,7 +35,7 @@ async def get_acesso(tag_RFID: str):
 
 @app.post("/api/tags/")
 async def criar_tag(tag: TagRFID):
-    if colecao_usuarios.find_one({"$or": [{"id": tag.id}, {"tag": tag.tag}]}):
+    if colecao_usuarios.find_one({"tag": tag.tag}):
         raise HTTPException(status_code=409, detail="💥 TAG JA CADASTRADA")
     
     tag.ultimaAtt = datetime.now(timezone.utc)

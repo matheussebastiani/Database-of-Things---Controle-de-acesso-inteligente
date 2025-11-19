@@ -4,7 +4,7 @@ from datetime import date
 
 class TagRFID(BaseModel):
     
-    id: int = Field(description= "Identificação da tag")
+#    id: int = Field(description= "Identificação da tag")
     tag: str = Field(description= "TAG RFID")
     nome: Optional[str] # Pode ser str ou None
     acesso: bool = Field(description= "Informa se o acesso é permitido ou não")
