@@ -19,7 +19,7 @@
 
 const char *ssid = "raspberry";
 const char *passwd = "rasp@2025";
-String API_BASE = "http://192.168.1.83:8000";
+String API_BASE = "http://192.168.1.100:8000";
 
 /* Variáveis Globais para a interação com o sensor RFID */
 
@@ -32,10 +32,11 @@ MFRC522 mfrc522{driver};         // Create MFRC522 instance
 String leTAGRFID();
 void menu();
 void acessaGET_Permissao();
+void acessaPOST_registra();
 
 void setup()
 {
-  Serial.begin(115200);
+  Serial.begin(9600);
   delay(3000);
   Serial.println("Iniciando comunicação Wi-Fi...");
 
@@ -104,7 +105,7 @@ void menu(){
 
     case 2:
 
-      //acessaPOST_registraRFID();
+      acessaPOST_registra();
       break;
 
     case 3:
@@ -190,6 +191,7 @@ void acessaGET_Permissao(){
   } else {
 
     payload = http.getString();
+    Serial.println(payload);
     Serial.println("Erro no processamento da requisicao");
 
   }
@@ -199,3 +201,16 @@ void acessaGET_Permissao(){
 
 }
 
+
+void acessaPOST_registra(){
+
+  String tagUID;
+  HTTPClient http;
+  String URN = "/api/tags/";
+  String URL = API_BASE + URN;
+  StaticJsonDocument<300> JsonGenerated;  
+  int httpResponseCode;
+  String payload;
+  String JSONReceived;
+
+}
