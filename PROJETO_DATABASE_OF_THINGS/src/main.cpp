@@ -33,6 +33,7 @@ String leTAGRFID();
 void menu();
 void acessaGET_Permissao();
 void acessaPOST_registra();
+StaticJsonDocument<300> formataJSONPOST(String nome, String tag_rfid, bool acesso);
 
 void setup()
 {
@@ -201,6 +202,26 @@ void acessaGET_Permissao(){
 
 }
 
+StaticJsonDocument<300> formataJSONPOST(String nome, String tag_rfid, bool acesso){
+  StaticJsonDocument<300> doc;
+
+  if(!(nome.length() && tag_rfid.length())){
+
+    Serial.println("Argumentos inválidos!");
+
+    doc.set(nullptr); // Apenas para retornar algo nulo em caso de erro 
+    
+    return doc;
+  
+  }
+
+  doc["tag"] = tag_rfid;
+  doc["nome"] = nome;
+  doc["acesso"] = acesso;
+
+  return doc;
+
+}
 
 void acessaPOST_registra(){
 
@@ -211,6 +232,72 @@ void acessaPOST_registra(){
   StaticJsonDocument<300> JsonGenerated;  
   int httpResponseCode;
   String payload;
+  String JSONRequest;
+  String nomeUsuario;
   String JSONReceived;
 
+  // 1. Pegar o nome (opcional)
+  // 2. Scanear a TAG de RFID
+  // 3. Montar o JSON e enviar
+
+  Serial.println("Informe o nome do portador da tag a ser registrada: ");
+  
+  while(!Serial.available());
+
+  nomeUsuario = Serial.readString();
+
+  Serial.println("Aproxime a TAG RFID do leitor: ");
+
+  tagUID = leTAGRFID();
+
+  JsonGenerated = formataJSONPOST(nomeUsuario, tagUID, true);
+
+  if(JsonGenerated.isNull()){
+    return;
+  }
+  
+  // Enviando o POST:
+
+  http.begin(URL.c_str());
+  
+  Serial.println("Iniciando acesso ao POST");
+  serializeJson(JsonGenerated, JSONRequest);
+  httpResponseCode = http.POST(JSONRequest);
+
+  Serial.println(JSONRequest);
+
+
+  if(httpResponseCode < 0){
+
+    Serial.print("Erro de acesso ao serviço. Codigo de Retorno: ");
+    Serial.println(httpResponseCode);
+    return;
+
+  }
+
+  Serial.print("Codigo de resposta HTTP: ");
+  Serial.println(httpResponseCode);
+
+  if(httpResponseCode == 200){
+    Serial.println("Retorno do POST:");
+    payload = http.getString();
+
+    deserializeJson(JsonGenerated, payload);
+    serializeJsonPretty(JsonGenerated, JSONReceived);
+
+    Serial.println(JSONReceived);
+
+  } else {
+
+    payload = http.getString();
+    Serial.println(payload);
+    Serial.println("Erro no processamento da requisicao");
+
+  }
+
+  http.end();
+
+  return;
+
 }
+

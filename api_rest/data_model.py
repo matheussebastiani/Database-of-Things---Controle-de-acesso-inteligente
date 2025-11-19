@@ -6,9 +6,9 @@ class TagRFID(BaseModel):
     
 #    id: int = Field(description= "Identificação da tag")
     tag: str = Field(description= "TAG RFID")
-    nome: Optional[str] # Pode ser str ou None
+    nome: Optional[str] = None # Pode ser str ou None
     acesso: bool = Field(description= "Informa se o acesso é permitido ou não")
-    ultimaAtt: Optional[date]   # Guarda a data de criação do dado/ultima atualização com POST/PUT. Opcional para que não seja necessário que a ESP envie o dado,
+    ultimaAtt: Optional[date] = None   # Guarda a data de criação do dado/ultima atualização com POST/PUT. Opcional para que não seja necessário que a ESP envie o dado,
                                 # Deixando o controle de datas a cargo da API
 
 class TagRFIDAlt(BaseModel):    # Modelo de dados que será utilizado no PUT
