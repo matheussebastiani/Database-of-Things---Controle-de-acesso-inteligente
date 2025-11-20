@@ -33,7 +33,9 @@ String leTAGRFID();
 void menu();
 void acessaGET_Permissao();
 void acessaPOST_registra();
+void acessaPUT_alteraAcesso();
 StaticJsonDocument<300> formataJSONPOST(String nome, String tag_rfid, bool acesso);
+StaticJsonDocument<300> formataJSONPUT(String novoNome, String novoAcesso);
 
 void setup()
 {
@@ -62,14 +64,12 @@ void setup()
 
 }
 
-
-// roda os testes de métodos a cada 30 segundos se a ESP estiver conectada ao WIFI.
 void loop()
 {
   if (WiFi.status() == WL_CONNECTED)
   {
     menu(); //chama a função que irá fazer as requisições a serem atendidas referente aos requisitos do trabalho
-    delay(3000); // 30seg
+    delay(3000);
   }
   else
   {
@@ -89,7 +89,8 @@ void menu(){
   Serial.println("Escolha uma opcao: ");
   Serial.println("1. Acessar o Sistema");
   Serial.println("2. Registrar uma nova TAG RFID");
-  Serial.println("3. Visualizar uma TAG RFID");
+  Serial.println("3. Alterar um cadastro de TAG existente");
+  Serial.println("4. Visualizar uma TAG RFID");
 
   while(!Serial.available());
 
@@ -108,11 +109,16 @@ void menu(){
 
       acessaPOST_registra();
       break;
-
+    
     case 3:
+      acessaPUT_alteraAcesso();
+      break;
+
+    case 4:
 
       leTAGRFID();
       break;
+
 
     default:
       Serial.println("Opcao Invalida!");
@@ -218,6 +224,7 @@ StaticJsonDocument<300> formataJSONPOST(String nome, String tag_rfid, bool acess
   doc["tag"] = tag_rfid;
   doc["nome"] = nome;
   doc["acesso"] = acesso;
+  doc["ulimaAtt"] = nullptr;
 
   return doc;
 
@@ -298,6 +305,114 @@ void acessaPOST_registra(){
   http.end();
 
   return;
+
+}
+
+StaticJsonDocument<300> formataJSONPUT(String novoNome, String novoAcesso){
+
+  StaticJsonDocument<300> doc;
+
+  // Operador ternário para simplificar o código
+
+  if(novoNome.equals("0")){
+    doc["nome"] = nullptr;
+  
+  } else {
+    doc["nome"] = novoNome;
+  
+  } 
+
+  doc["acesso"] = (novoAcesso.equals("0")) ? false : true;
+  doc["ultimaAtt"] = nullptr;
+
+  return doc;
+
+}
+
+
+void acessaPUT_alteraAcesso(){
+
+  String tagUID;
+  HTTPClient http;
+  String URN = "/api/tags/";
+  String URL = API_BASE + URN;
+  StaticJsonDocument<300> JsonGenerated;  
+  int httpResponseCode;
+  String payload;
+  String JSONRequest;
+  String JSONReceived;
+
+  String novoNome;
+  String novoAcesso;
+
+  Serial.println("Aproxime a TAG RFID do Sensor de RFID.");
+
+  tagUID = leTAGRFID();
+
+  URL += tagUID;
+
+  Serial.println("Informe um novo nome a ser atribuido (0 para nao alterar): ");
+  while(!Serial.available());
+  
+  novoNome = Serial.readString();
+
+loop_acesso:
+
+  Serial.println("O acesso deve ser mantido?");
+  Serial.println("0 - Nao permitir acesso");
+  Serial.println("1 - Permitir acesso");
+  while(!Serial.available());
+
+  novoAcesso = Serial.readString();
+
+  if(!(novoAcesso.equals("0") || novoAcesso.equals("1"))){
+    Serial.println("Por favor, insira um valor válido");
+    goto loop_acesso;
+  }
+
+  serializeJson(formataJSONPUT(novoNome, novoAcesso), JSONRequest);
+
+  // Agora começa a requisição HTTP
+
+  http.begin(URL.c_str());
+  
+  httpResponseCode = http.PUT(JSONRequest);
+
+  Serial.println(JSONRequest);
+
+  if(httpResponseCode < 0){
+
+    Serial.print("Erro de acesso ao serviço. Codigo de Retorno: ");
+    Serial.println(httpResponseCode);
+    return;
+
+  }
+
+  Serial.print("Codigo de resposta HTTP: ");
+  Serial.println(httpResponseCode);
+
+  if(httpResponseCode == 200){
+    Serial.println("Retorno do PUT:");
+    payload = http.getString();
+
+    deserializeJson(JsonGenerated, payload);
+    serializeJsonPretty(JsonGenerated, JSONReceived);
+
+    Serial.println(JSONReceived);
+
+  } else {
+
+    payload = http.getString();
+    Serial.println(payload);
+    Serial.println("Erro no processamento da requisicao");
+
+  }
+
+  http.end();
+
+  return;
+  
+
 
 }
 
