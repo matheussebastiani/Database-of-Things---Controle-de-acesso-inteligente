@@ -13,7 +13,7 @@ app = FastAPI(
 async def get_acesso(tag_RFID: str):
     usuario = colecao_usuarios.find_one({"tag" : tag_RFID},
                                         {"_id" : 0, "tag" : 1, "acesso" : 1, "nome" : 1}) # Comando CRUD para nao pegarmos o id
-
+    
     if not usuario:
         # antes de dar o raise na HTTPException, chamar o serviço de logs
         raise HTTPException(status_code=404, detail="❌ ID DA TAG NAO ENCONTRADA") # ESP deverá tratar como negado
@@ -30,7 +30,6 @@ async def get_acesso(tag_RFID: str):
         resposta["nome"] = usuario["nome"]
 
     # TO DO: request para o serviço de logs para registrar o evento de acesso        
-    
     return resposta
 
 @app.post("/api/tags/")
