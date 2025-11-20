@@ -17,9 +17,9 @@
 
 /* Variáveis Globais para interação com o Web Service */
 
-const char *ssid = "raspberry";
-const char *passwd = "rasp@2025";
-String API_BASE = "http://192.168.1.100:8000";
+const char *ssid = "iPhone";
+const char *passwd = "12345678";
+String API_BASE = "http://172.20.10.2:8000";
 
 /* Variáveis Globais para a interação com o sensor RFID */
 
