@@ -8,10 +8,10 @@ from pymongo import MongoClient
 # 1. Conectar com o Banco MongoDB
 
 # IP REDE UPF:
-IP = '10.0.237.41'
+#IP = '10.0.237.41'
 
 # IP REDE EXTERNA:
-#IP = '177.67.253.61'
+IP = '177.67.253.61'
 
 # USUÁRIO
 USR = '198204'

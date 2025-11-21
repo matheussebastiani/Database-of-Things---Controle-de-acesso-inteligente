@@ -4,7 +4,7 @@ from database import colecao_usuarios
 from datetime import datetime, timezone
 import requests
 
-IP = "http://172.20.10.2:8001/api/logs"
+IP_LOG = "http://172.20.10.2:8001/api/logs"
 
 app = FastAPI(
     title = "API REST de controle de acesso"
@@ -19,10 +19,11 @@ async def get_acesso(tag_RFID: str):
     if not usuario:
     #LOG
         try:
-            requests.post(IP, json={
+            requests.post(IP_LOG, json={
                 "tag": tag_RFID,
                 "nome": None,
-                "autorizado": False
+                "autorizado": False,
+                "ultimoAcesso": None
             })
         except Exception as e:
             print("Falha ao enviar log (TAG NAO ENCONTRADA)", e)    
@@ -42,7 +43,7 @@ async def get_acesso(tag_RFID: str):
 
     #LOG
     try:
-        requests.post(IP, json={
+        requests.post(IP_LOG, json={
             "tag": usuario.get("tag"),
             "nome": usuario.get("nome"),
             "autorizado": usuario.get("acesso")
@@ -62,7 +63,7 @@ async def criar_tag(tag: TagRFID):
     
     #LOG
     try:
-        requests.post(IP, json={
+        requests.post(IP_LOG, json={
             "tag": tag.tag,
             "nome": tag.nome,
             "autorizado": tag.acesso
@@ -99,7 +100,7 @@ async def altera_tag(tag_rfid: str, tagAlt: TagRFIDAlt):
     
     #LOG
     try:
-        requests.post(IP, json={
+        requests.post(IP_LOG, json={
             "tag": tag_rfid,
             "nome": novos_dados.get("nome", tag_existe.get("nome")),
             "autorizado": novos_dados.get("acesso", tag_existe.get("acesso"))
@@ -119,7 +120,7 @@ async def delete_tag(tag_rfid: str):
     if ret.deleted_count == 1:                           # 🤔 O banco possui um atributo que conta a quantidade de coleções excluídas. Caso seja > 0, 👍
         #LOG
         try:
-            requests.post(IP, json={
+            requests.post(IP_LOG, json={
                 "tag": tag_rfid,
                 "nome": tag_existe.get("nome") if tag_existe else None,
                 "autorizado": False
@@ -140,7 +141,7 @@ async def delete_all():
     else:
         #LOG
         try:
-            requests.post(IP, json={
+            requests.post(IP_LOG, json={
                 "tag": None, 
                 "nome": None,
                 "autorizado": False

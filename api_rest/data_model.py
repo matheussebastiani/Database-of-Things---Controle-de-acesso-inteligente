@@ -13,19 +13,19 @@ class TagRFID(BaseModel):
 
 class TagRFIDAlt(BaseModel):    # Modelo de dados que será utilizado no PUT
     
-    nome: Optional[str]         # Pode ser str ou None
-    acesso: Optional[bool]       # Pode ser bool ou None
-    ultimaAtt: Optional[date]   # Atualizará o campo para a data e hora em que o dado foi alterado por PUT
+    nome: Optional[str] = None        # Pode ser str ou None
+    acesso: Optional[bool] = None       # Pode ser bool ou None
+    ultimaAtt: Optional[date] = None   # Atualizará o campo para a data e hora em que o dado foi alterado por PUT
 
 class Acesso(BaseModel): # Modelo de dados para guardar o histórico de passadas da TAG
 
     nome: Optional[str] # Pode ser str ou None
     autorizado: bool = Field(description= "Informa se a TAG é autorizada ou não")
     tag: str = Field(description= "TAG RFID utilizada")
-    ultimoAcesso: Optional[date]
+    ultimoAcesso: Optional[date] = None
 
 
 class AcessoAlt(BaseModel):
 
-    autorizado: Optional[bool]
-    ultimoAcesso: Optional[date]
+    autorizado: Optional[bool] = False
+    ultimoAcesso: Optional[date] = False
