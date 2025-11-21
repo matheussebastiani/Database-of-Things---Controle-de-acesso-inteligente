@@ -15,6 +15,7 @@
 #include <MFRC522Debug.h>
 #include <SPI.h>
 
+
 /* Variáveis Globais para interação com o Web Service */
 
 const char *ssid = "iPhone";
@@ -23,7 +24,9 @@ String API_BASE = "http://172.20.10.2:8000";
 
 /* Variáveis Globais para a interação com o sensor RFID */
 
-MFRC522DriverPinSimple ss_pin(5);
+MFRC522DriverPinSimple ss_pin(15); // Chip Select
+MFRC522DriverPinSimple rst_pin(16);
+
 MFRC522DriverSPI driver{ss_pin}; // Create SPI driver
 MFRC522 mfrc522{driver};         // Create MFRC522 instance
 
@@ -34,6 +37,8 @@ void menu();
 void acessaGET_Permissao();
 void acessaPOST_registra();
 void acessaPUT_alteraAcesso();
+void acessaDELETE_removeTAG();
+
 StaticJsonDocument<300> formataJSONPOST(String nome, String tag_rfid, bool acesso);
 StaticJsonDocument<300> formataJSONPUT(String novoNome, String novoAcesso);
 
@@ -58,7 +63,7 @@ void setup()
   Serial.println(WiFi.localIP());
   Serial.println("=============================");
 
-  SPI.begin();
+  //SPI.begin(14, 12, 13, 15);
   mfrc522.PCD_Init();    // Init MFRC522 board.
   MFRC522Debug::PCD_DumpVersionToSerial(mfrc522, Serial);
 
@@ -90,7 +95,8 @@ void menu(){
   Serial.println("1. Acessar o Sistema");
   Serial.println("2. Registrar uma nova TAG RFID");
   Serial.println("3. Alterar um cadastro de TAG existente");
-  Serial.println("4. Visualizar uma TAG RFID");
+  Serial.println("4. Deletar uma TAG registrada");
+  Serial.println("5. Visualizar uma TAG RFID");
 
   while(!Serial.available());
 
@@ -115,6 +121,10 @@ void menu(){
       break;
 
     case 4:
+     acessaDELETE_removeTAG();
+      break;
+    
+    case 5:
 
       leTAGRFID();
       break;
@@ -224,7 +234,7 @@ StaticJsonDocument<300> formataJSONPOST(String nome, String tag_rfid, bool acess
   doc["tag"] = tag_rfid;
   doc["nome"] = nome;
   doc["acesso"] = acesso;
-  doc["ulimaAtt"] = nullptr;
+  doc["ultimaAtt"] = nullptr;
 
   return doc;
 
@@ -412,6 +422,61 @@ loop_acesso:
 
   return;
   
+
+
+}
+
+void acessaDELETE_removeTAG(){
+
+  String tagUID;
+  HTTPClient http;
+  String URN = "/api/tags/";
+  String URL = API_BASE + URN;
+  int httpResponseCode;
+  String payload;
+
+  StaticJsonDocument<300> JsonGenerated;
+  String JSONReceived;
+
+  Serial.println("Aproxime a TAG a ser removida do leitor.");
+  tagUID = leTAGRFID();
+
+  URL += tagUID;
+  
+  // Início da requisição HTTP:
+
+  http.begin(URL.c_str());
+  httpResponseCode = http.sendRequest("DELETE");
+
+  if(httpResponseCode < 0){
+
+    Serial.print("Erro de acesso ao serviço. Codigo de Retorno: ");
+    Serial.println(httpResponseCode);
+    return;
+
+  }
+
+  Serial.print("Codigo de resposta HTTP: ");
+  Serial.println(httpResponseCode);
+
+  if(httpResponseCode == 200){
+    Serial.println("Retorno do DELETE:");
+    payload = http.getString();
+
+    deserializeJson(JsonGenerated, payload);
+    serializeJsonPretty(JsonGenerated, JSONReceived);
+
+    Serial.println(JSONReceived);
+
+  } else {
+
+    payload = http.getString();
+    Serial.println(payload);
+    Serial.println("Erro no processamento da requisicao");
+
+  }
+
+  http.end();
 
 
 }
