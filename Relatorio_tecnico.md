@@ -159,15 +159,18 @@ Acesso NEGADO → Acesso negado
 5. O ESP32 mostra no display o "texto" referente
 
 <p align="center">
- <img src="imgs/Diagrama_DatabaseOfThings.png" width="500">
+ <img src="imgs/Diagrama_DatabaseOfThings.png" width=>
 </p>
 
 # Esquemático do circuito:
 
 <p align="center">
- <img src="imgs/Schematic_DatabaseOfThings_2025-11-26.png" width="500">
+ <img src="imgs/Schematic_DatabaseOfThings_2025-11-26.png" width=>
 </p>
 
+
+# PDF do esquematicoinline:
+[PDF_do esquemático aqui"](sch/Database_OfTings_2025-11-26.pdf)
 ## Modelagem do Banco de Dados:
 Coleção: users
 ```json
