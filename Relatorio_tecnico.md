@@ -158,6 +158,12 @@ Acesso NEGADO → Acesso negado
 
 5. O ESP32 mostra no display o "texto" referente
 
+# Esquemático do circuito:
+
+<p align="center">
+ <img src="imgs/" width="500">
+</p>
+
 ## Modelagem do Banco de Dados:
 Coleção: users
 ```json
