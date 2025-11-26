@@ -28,7 +28,7 @@ async def get_acesso(tag_RFID: str):
         except Exception as e:
             print("Falha ao enviar log (TAG NAO ENCONTRADA)", e)    
         # antes de dar o raise na HTTPException, chamar o serviço de logs
-        raise HTTPException(status_code=404, detail="❌ ID DA TAG NAO ENCONTRADA") # ESP deverá tratar como negado
+        raise HTTPException(status_code=404, detail=" ID DA TAG NAO ENCONTRADA") # ESP deverá tratar como negado
 
     resposta = {} # Dicionário que será retornado como resposta para a ESP
     
@@ -56,10 +56,10 @@ async def get_acesso(tag_RFID: str):
 @app.post("/api/tags/")
 async def criar_tag(tag: TagRFID):
     if colecao_usuarios.find_one({"tag": tag.tag}):
-        raise HTTPException(status_code=409, detail="💥 TAG JA CADASTRADA")
+        raise HTTPException(status_code=409, detail=" TAG JA CADASTRADA")
     
     tag.ultimaAtt = datetime.now(timezone.utc)
-    colecao_usuarios.insert_one(tag.model_dump()) # 💾 Salva os dados recebidos da ESP no Banco
+    colecao_usuarios.insert_one(tag.model_dump()) #  Salva os dados recebidos da ESP no Banco
     
     #LOG
     try:
@@ -71,18 +71,18 @@ async def criar_tag(tag: TagRFID):
     except Exception as e:
         print("Falha ao enviar log (CADASTRO):", e)
 
-    return {"mensagem" : "✅ tag cadastrada com sucesso"}
+    return {"mensagem" : " tag cadastrada com sucesso"}
 
 @app.put("/api/tags/{tag_rfid}")
 async def altera_tag(tag_rfid: str, tagAlt: TagRFIDAlt):
-    # 1. 📡 consultar no banco se essa tag existe
+    # 1.  consultar no banco se essa tag existe
     tag_existe = colecao_usuarios.find_one({"tag": tag_rfid})
 
     if not tag_existe:
         raise HTTPException(status_code = 404, detail = "TAG NAO ENCONTRADA")
     
-    # 2. 🔍 Encontrar a tag no banco
-    # 3. ✅ Aplicar as alterações necessárias
+    # 2. Encontrar a tag no banco
+    # 3. Aplicar as alterações necessárias
 
     novos_dados = {}
 
@@ -108,16 +108,16 @@ async def altera_tag(tag_rfid: str, tagAlt: TagRFIDAlt):
     except Exception as e:
         print("Falha ao enviar log (ALTERACAO)", e)
 
-    return {"mensagem" : "ALTERADO COM SUCESSO POR PUT 💋"}
+    return {"mensagem" : "ALTERADO COM SUCESSO POR PUT "}
 
 @app.delete("/api/tags/{tag_rfid}")
 async def delete_tag(tag_rfid: str):
 
     tag_existe = colecao_usuarios.find_one({"tag": tag_rfid})
 
-    ret = colecao_usuarios.delete_one({"tag": tag_rfid}) # 🪦 Exclui o dado forçadamente
+    ret = colecao_usuarios.delete_one({"tag": tag_rfid}) # Exclui o dado forçadamente
 
-    if ret.deleted_count == 1:                           # 🤔 O banco possui um atributo que conta a quantidade de coleções excluídas. Caso seja > 0, 👍
+    if ret.deleted_count == 1:                           # O banco possui um atributo que conta a quantidade de coleções excluídas. Caso seja > 0, 
         #LOG
         try:
             requests.post(IP_LOG, json={
