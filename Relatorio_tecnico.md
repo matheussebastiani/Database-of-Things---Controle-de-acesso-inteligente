@@ -165,7 +165,7 @@ Acesso NEGADO → Acesso negado
 # Esquemático do circuito:
 
 <p align="center">
- <img src="imgs/" width="500">
+ <img src="imgs/Schematic_DatabaseOfThings_2025-11-26.png" width="500">
 </p>
 
 ## Modelagem do Banco de Dados:
