@@ -170,7 +170,7 @@ Acesso NEGADO → Acesso negado
 
 
 # PDF do esquematicoinline:
-[PDF_do esquemático aqui"](sch/Database_OfTings_2025-11-26.pdf)
+[PDF_do esquemático aqui"](sch/Schematic_DatabaseOfThings_2025-11-26.pdf)
 ## Modelagem do Banco de Dados:
 Coleção: users
 ```json
