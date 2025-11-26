@@ -80,7 +80,7 @@ void testarMetodos(){
     // str = String(quemaltera);
     // acessaPUT("pessoa/"+str, quemaltera);       delay(5000);
 
-    // acessaDELETE1("pessoa/"+str);               delay(5000);
+    acessaDELETE1("pessoa/"+str);               delay(5000);
     // acessaDELETE2("pessoa/"+str, quemaltera);   delay(5000);
 }
 

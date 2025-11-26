@@ -38,3 +38,39 @@ O sistema proposto representa uma solução simples, modular e escalável que se
 | 3V3    | 3V3   |
 | D19    | MISO  |
 
+
+### Na ESP com Display:
+
+Para fazer com que seja possível alterar entre os ESPs mantendo a compatibilidade, é necessário fazer o seguinte:
+
+1. No arquivo [platformio.ini](TDE_BLE/platformio.ini)
+
+```ini
+[env:esp32doit-devkit-v1]
+platform = espressif32
+;board = esp32doit-devkit-v1 esp convencional -> comentar para ESP com display
+board = esp32dev ; com display -> comentar para esp convencional
+framework = arduino
+```
+
+A pinagem do sensor com a ESP com Display é a seguinte:
+
+| ESP32 | RC522 |
+|:------:|:-----:|
+| 15     | SDA   |
+| 14    | SCK   |
+| 13    | MOSI  |
+| GND    | GND   |
+| 16    | RST   |
+| 3V3    | 3V3   |
+| 12    | MISO  |
+
+Necessário alterar o arquivo `pins_arduino.h`:
+
+<p align="center">
+ <img src="imgs/image.png" width="500">
+</p>
+
+
+
+

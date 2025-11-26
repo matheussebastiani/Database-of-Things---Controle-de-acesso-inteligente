@@ -16,6 +16,27 @@
 #include <SPI.h>
 
 
+/* Bibliotecas Display */
+
+#include <Wire.h>
+#include <Adafruit_GFX.h>
+#include <Adafruit_SSD1306.h>
+
+#define SCREEN_WIDTH 128 // largura em pixels
+#define SCREEN_HEIGHT 64 // altura em pixels
+#define OLED_RESET    -1 // se seu módulo não tiver pino RESET externo
+
+#define SCREEN_ADDRESS 0x3C // endereço I2C, confirme no seu módulo
+
+Adafruit_SSD1306 display(SCREEN_WIDTH, SCREEN_HEIGHT, &Wire, OLED_RESET);
+
+/* Defines */
+
+#define ACESSO_NEGADO    0
+#define ACESSO_PERMITIDO 1
+#define PINO_BUZZER      4
+
+
 /* Variáveis Globais para interação com o Web Service */
 
 const char *ssid = "iPhone";
@@ -34,7 +55,7 @@ MFRC522 mfrc522{driver};         // Create MFRC522 instance
 
 String leTAGRFID();
 void menu();
-void acessaGET_Permissao();
+int acessaGET_Permissao();
 void acessaPOST_registra();
 void acessaPUT_alteraAcesso();
 void acessaDELETE_removeTAG();
@@ -45,7 +66,7 @@ StaticJsonDocument<300> formataJSONPUT(String novoNome, String novoAcesso);
 void setup()
 {
   Serial.begin(9600);
-  delay(3000);
+  
   Serial.println("Iniciando comunicação Wi-Fi...");
 
   WiFi.disconnect(true);
@@ -58,6 +79,10 @@ void setup()
     Serial.print(".");
   }
 
+   if(!display.begin(SSD1306_SWITCHCAPVCC, SCREEN_ADDRESS)) {
+      Serial.println(F("Falha ao inicializar SSD1306"));
+   }
+
   Serial.println("\nWi-Fi Conectado!");
   Serial.print("IP da ESP32: ");
   Serial.println(WiFi.localIP());
@@ -66,6 +91,7 @@ void setup()
   //SPI.begin(14, 12, 13, 15);
   mfrc522.PCD_Init();    // Init MFRC522 board.
   MFRC522Debug::PCD_DumpVersionToSerial(mfrc522, Serial);
+
 
 }
 
@@ -84,10 +110,22 @@ void loop()
 }
 
 
+
 void menu(){
 
   String opcao_string;
   int opcao;
+  int ret = 0;
+
+  display.clearDisplay();
+
+  // Texto de teste
+  display.setTextSize(2);      // tamanho do texto
+  display.setTextColor(SSD1306_WHITE); // cor “branco” (monocromático)
+  display.setCursor(0,0);      // canto superior esquerdo
+  display.println(F("Escolha 1 a 5"));
+  display.display();           // envia para o display
+
 
   Serial.println("-==============================-");
   Serial.println("Sistema de Autenticacao RFID");
@@ -108,7 +146,29 @@ void menu(){
 
     case 1:
 
-      acessaGET_Permissao();
+      ret = acessaGET_Permissao();
+      
+      if(ret == ACESSO_PERMITIDO){
+
+        display.clearDisplay();
+        display.println("Acesso Permitido!");
+        display.display();
+
+
+        delay(500);
+
+    
+      } else {
+
+        display.clearDisplay();
+        display.println("Acesso NEGADO!");
+        display.display();
+
+        delay(500);
+        
+      }
+      
+      
       break;
 
     case 2:
@@ -163,7 +223,7 @@ String leTAGRFID(){
 
 }
 
-void acessaGET_Permissao(){
+int acessaGET_Permissao(){
 
   String tagUID;
   HTTPClient http;
@@ -189,7 +249,8 @@ void acessaGET_Permissao(){
 
     Serial.print("Erro de acesso ao serviço. Codigo de Retorno: ");
     Serial.println(httpResponseCode);
-    return;
+    http.end();
+    return ACESSO_NEGADO;
 
   }
 
@@ -204,17 +265,20 @@ void acessaGET_Permissao(){
     serializeJsonPretty(JsonGenerated, JSONReceived);
 
     Serial.println(JSONReceived);
+    http.end();
+    return ACESSO_PERMITIDO;
 
   } else {
 
     payload = http.getString();
     Serial.println(payload);
     Serial.println("Erro no processamento da requisicao");
+    
+    http.end();
+
+    return ACESSO_NEGADO;
 
   }
-
-  http.end();
-
 
 }
 
